@@ -1,12 +1,12 @@
 {
     "services": [
         {
-            "serviceArn": "arn:aws:ecs:eu-central-1:204758923130:service/tenanthub-cluster/tenanthub-api",
+            "serviceArn": "arn:aws:ecs:eu-central-1:111122223333:service/tenanthub-cluster/tenanthub-api",
             "serviceName": "tenanthub-api",
-            "clusterArn": "arn:aws:ecs:eu-central-1:204758923130:cluster/tenanthub-cluster",
+            "clusterArn": "arn:aws:ecs:eu-central-1:111122223333:cluster/tenanthub-cluster",
             "loadBalancers": [
                 {
-                    "targetGroupArn": "arn:aws:elasticloadbalancing:eu-central-1:204758923130:targetgroup/tenanthub-api-tg-ip/dc1c952393f5ad50",
+                    "targetGroupArn": "arn:aws:elasticloadbalancing:eu-central-1:111122223333:targetgroup/tenanthub-api-tg-ip/dc1c952393f5ad50",
                     "containerName": "tenanthub-api",
                     "containerPort": 3000
                 }
@@ -19,7 +19,7 @@
             "launchType": "FARGATE",
             "platformVersion": "LATEST",
             "platformFamily": "Linux",
-            "taskDefinition": "arn:aws:ecs:eu-central-1:204758923130:task-definition/tenanthub-api:3",
+            "taskDefinition": "arn:aws:ecs:eu-central-1:111122223333:task-definition/tenanthub-api:3",
             "deploymentConfiguration": {
                 "deploymentCircuitBreaker": {
                     "enable": false,
@@ -32,7 +32,7 @@
                 {
                     "id": "ecs-svc/8933506055862965090",
                     "status": "PRIMARY",
-                    "taskDefinition": "arn:aws:ecs:eu-central-1:204758923130:task-definition/tenanthub-api:3",
+                    "taskDefinition": "arn:aws:ecs:eu-central-1:111122223333:task-definition/tenanthub-api:3",
                     "desiredCount": 2,
                     "pendingCount": 0,
                     "runningCount": 2,
@@ -58,7 +58,7 @@
                     "rolloutStateReason": "ECS deployment ecs-svc/8933506055862965090 completed."
                 }
             ],
-            "roleArn": "arn:aws:iam::204758923130:role/aws-service-role/ecs.amazonaws.com/AWSServiceRoleForECS",
+            "roleArn": "arn:aws:iam::111122223333:role/aws-service-role/ecs.amazonaws.com/AWSServiceRoleForECS",
             "events": [
                 {
                     "id": "272c053c-85d7-41b9-b827-5d3a07e71e8a",
@@ -68,7 +68,7 @@
                 {
                     "id": "11c89e07-c4f5-4159-b92f-0b83e224b19d",
                     "createdAt": "2026-07-08T19:23:21.626000+02:00",
-                    "message": "(service tenanthub-api) registered 2 targets in (target-group arn:aws:elasticloadbalancing:eu-central-1:204758923130:targetgroup/tenanthub-api-tg-ip/dc1c952393f5ad50)"
+                    "message": "(service tenanthub-api) registered 2 targets in (target-group arn:aws:elasticloadbalancing:eu-central-1:111122223333:targetgroup/tenanthub-api-tg-ip/dc1c952393f5ad50)"
                 },
                 {
                     "id": "51f0a2be-bd0a-431c-84e0-ee07ad7bb62e",
@@ -303,7 +303,7 @@
                 {
                     "id": "93d8fcdb-2aa1-46e2-90b6-7fdb295679d2",
                     "createdAt": "2026-06-27T22:39:02.477000+02:00",
-                    "message": "(service tenanthub-api) deregistered 2 targets in (target-group arn:aws:elasticloadbalancing:eu-central-1:204758923130:targetgroup/tenanthub-api-tg-ip/dc1c952393f5ad50)"
+                    "message": "(service tenanthub-api) deregistered 2 targets in (target-group arn:aws:elasticloadbalancing:eu-central-1:111122223333:targetgroup/tenanthub-api-tg-ip/dc1c952393f5ad50)"
                 },
                 {
                     "id": "b39b2f44-db58-489a-b5b5-7c97b911ad72",
@@ -318,7 +318,7 @@
                 {
                     "id": "bf22c8ca-8cbb-4e06-a9c9-51bfe8ffa3da",
                     "createdAt": "2026-06-27T20:25:03.637000+02:00",
-                    "message": "(service tenanthub-api) registered 2 targets in (target-group arn:aws:elasticloadbalancing:eu-central-1:204758923130:targetgroup/tenanthub-api-tg-ip/dc1c952393f5ad50)"
+                    "message": "(service tenanthub-api) registered 2 targets in (target-group arn:aws:elasticloadbalancing:eu-central-1:111122223333:targetgroup/tenanthub-api-tg-ip/dc1c952393f5ad50)"
                 },
                 {
                     "id": "02ef1473-29aa-49fd-bc66-adfbe2211a1c",
@@ -453,7 +453,7 @@
                 {
                     "id": "9bb4013b-8b09-4199-b14e-449dbddfaa86",
                     "createdAt": "2026-06-21T22:30:25.204000+02:00",
-                    "message": "(service tenanthub-api) deregistered 2 targets in (target-group arn:aws:elasticloadbalancing:eu-central-1:204758923130:targetgroup/tenanthub-api-tg-ip/dc1c952393f5ad50)"
+                    "message": "(service tenanthub-api) deregistered 2 targets in (target-group arn:aws:elasticloadbalancing:eu-central-1:111122223333:targetgroup/tenanthub-api-tg-ip/dc1c952393f5ad50)"
                 },
                 {
                     "id": "84ae654f-b8fe-49ec-9644-531f960f708c",
@@ -468,7 +468,7 @@
                 {
                     "id": "e13a04f2-fa98-4fe9-9b0b-da94eac1c3c1",
                     "createdAt": "2026-06-21T20:57:49.134000+02:00",
-                    "message": "(service tenanthub-api) registered 2 targets in (target-group arn:aws:elasticloadbalancing:eu-central-1:204758923130:targetgroup/tenanthub-api-tg-ip/dc1c952393f5ad50)"
+                    "message": "(service tenanthub-api) registered 2 targets in (target-group arn:aws:elasticloadbalancing:eu-central-1:111122223333:targetgroup/tenanthub-api-tg-ip/dc1c952393f5ad50)"
                 },
                 {
                     "id": "9c10f76b-e1a7-49b7-9419-9a7ec82c0f13",
@@ -581,7 +581,7 @@
             "deploymentController": {
                 "type": "ECS"
             },
-            "createdBy": "arn:aws:iam::204758923130:user/carepadi-devops",
+            "createdBy": "arn:aws:iam::111122223333:user/tenanthub-deploy",
             "enableECSManagedTags": false,
             "propagateTags": "NONE",
             "enableExecuteCommand": false

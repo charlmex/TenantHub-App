@@ -18,9 +18,9 @@
     "privilegedMode": true,
     "environmentVariables": [
       {"name": "AWS_DEFAULT_REGION", "value": ""},
-      {"name": "AWS_ACCOUNT_ID", "value": "204758923130"}
+      {"name": "AWS_ACCOUNT_ID", "value": "111122223333"}
     ]
   },
-  "serviceRole": "arn:aws:iam::204758923130:role/codebuild-tenanthub-role",
+  "serviceRole": "arn:aws:iam::111122223333:role/codebuild-tenanthub-role",
   "tags": [{"key": "Project", "value": "TenantHub"}]
 }

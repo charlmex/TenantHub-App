@@ -2,11 +2,25 @@
 
 ## Architecture
 
-![TenantHub AWS Architecture](screenshots/TenantHub-Multi-Tenant_SaaS_on_AWS.png)
+The architecture as deployed:
 
-TenantHub is deployed using a production-style AWS architecture with automated container delivery.
+```mermaid
+flowchart LR
+  dev([git push]) --> gha[GitHub Actions]
+  gha -->|docker push| ecr[(Amazon ECR)]
+  gha -->|update-service| ecs
+  client([Client]) --> apigw[API Gateway]
+  apigw -->|HTTP proxy| alb[Application Load Balancer]
+  alb --> ecs["ECS Fargate<br/>tenanthub-api x2"]
+  ecr --> ecs
+  ecs --> ddb[(DynamoDB<br/>4 tables)]
+  ssm[SSM Parameter Store] -->|secret at task start| ecs
+  ecs --> cw[CloudWatch Logs]
+  ecs <--> paystack[Paystack API]
+  s3[(S3<br/>frontend assets)]
+```
 
-The application architecture consists of:
+It consists of:
 
 * Frontend static assets stored in Amazon S3
 * Node.js backend API containerized using Docker
@@ -51,7 +65,6 @@ The application architecture consists of:
 ## CI/CD
 
 * GitHub Actions
-* GitHub OIDC IAM Role
 * AWS CodeBuild (evaluated as an alternative CI/CD option)
 
 ## Frontend Delivery
@@ -76,9 +89,6 @@ GitHub Repository
 GitHub Actions
     |
     v
-AWS IAM OIDC Role
-    |
-    v
 Amazon ECR
     |
     v
@@ -95,7 +105,7 @@ The deployment pipeline:
 
 1. Developer pushes code to GitHub
 2. GitHub Actions workflow starts
-3. AWS authentication is performed using GitHub OIDC
+3. GitHub Actions signs in to AWS with an IAM user's access keys, stored as repository secrets
 4. Docker image is built
 5. Docker image is tagged and pushed to Amazon ECR
 6. ECS service is updated
@@ -171,16 +181,9 @@ ECS Fargate Service
 
 # GitHub Actions Authentication
 
-GitHub Actions authenticates with AWS using OpenID Connect (OIDC).
+GitHub Actions authenticates with AWS using the access keys of a dedicated IAM user for CI/CD, stored as the repository secrets `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. The ECS service name is a secret too (`ECS_SERVICE`).
 
-This avoids storing long-lived AWS access keys inside GitHub.
-
-Security implementation:
-
-* GitHub Actions identity provider configured in IAM
-* Dedicated IAM role created for CI/CD deployment
-* Temporary AWS credentials issued during workflow execution
-* Permissions restricted to required deployment resources
+These are long-lived keys. The next step is OpenID Connect (OIDC): an IAM identity provider for GitHub and a deploy role that only this repository's `main` branch can assume, so the workflow gets temporary credentials and no keys are stored in GitHub at all.
 
 ---
 
@@ -455,7 +458,7 @@ Implemented a complete container workflow:
 
 ## Secure CI/CD Authentication
 
-Implemented GitHub OIDC authentication instead of storing permanent AWS credentials.
+The pipeline uses a dedicated IAM user's access keys, kept in GitHub secrets rather than in the code. Moving to GitHub OIDC would remove the long-lived keys entirely, and is the next improvement.
 
 ## ECS Secret Injection
 
@@ -499,7 +502,6 @@ The project demonstrates a complete AWS DevOps lifecycle from source code commit
 
 ✅ Docker containerization  
 ✅ GitHub Actions CI/CD pipeline  
-✅ GitHub OIDC AWS authentication  
 ✅ Amazon ECR image management  
 ✅ ECS Fargate production deployment  
 ✅ Application Load Balancer routing  
@@ -556,3 +558,11 @@ TenantHub API
       |
       v
 CloudWatch Monitoring
+
+---
+
+## Bootcamp target architecture
+
+The bootcamp's full target design is below. It goes further than what was deployed here: Route 53, CloudFront, a Lambda authorizer, SQS workers, EventBridge rules and a CodePipeline blue/green pipeline were part of the brief but not built in this repository. The [architecture as deployed](#architecture) is at the top of this document.
+
+![TenantHub bootcamp target architecture](screenshots/TenantHub-Multi-Tenant_SaaS_on_AWS.png)

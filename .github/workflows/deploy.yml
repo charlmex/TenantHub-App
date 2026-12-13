@@ -1,14 +1,18 @@
 name: Deploy TenantHub API
 
+# Deploys when the API changes, or by hand from the Actions tab.
 on:
   push:
     branches:
       - main
+    paths:
+      - api/**
+  workflow_dispatch:
 
 env:
   AWS_REGION: eu-central-1
   ECR_REPOSITORY: tenanthub-api
-  AWS_ACCOUNT_ID: 204758923130
+  ECS_CLUSTER: tenanthub-cluster
 
 jobs:
   deploy:
@@ -23,30 +27,24 @@ jobs:
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: eu-central-1
+          aws-region: ${{ env.AWS_REGION }}
 
       - name: Login to ECR
+        id: ecr
         uses: aws-actions/amazon-ecr-login@v2
 
-      - name: Build Docker Image
+      # The registry address (account ID included) comes from the ECR login,
+      # so it isn't written into the repository.
+      - name: Build, tag and push image
+        env:
+          IMAGE: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}
         run: |
-          docker build \
-            -t tenanthub-api \
-            ./api
-
-      - name: Tag Image
-        run: |
-          docker tag tenanthub-api:latest \
-          204758923130.dkr.ecr.eu-central-1.amazonaws.com/tenanthub-api:latest
-
-      - name: Push Image
-        run: |
-          docker push \
-          204758923130.dkr.ecr.eu-central-1.amazonaws.com/tenanthub-api:latest
+          docker build -t "$IMAGE:latest" ./api
+          docker push "$IMAGE:latest"
 
       - name: Force ECS Deployment
         run: |
           aws ecs update-service \
-            --cluster tenanthub-cluster \
+            --cluster "$ECS_CLUSTER" \
             --service ${{ secrets.ECS_SERVICE }} \
             --force-new-deployment
