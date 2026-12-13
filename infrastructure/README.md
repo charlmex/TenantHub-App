@@ -6,7 +6,6 @@ This directory contains AWS infrastructure configuration files created during th
 
 - `ecs-trust-policy.json` – Trust policy for ECS task roles.
 - `codebuild-trust.json` – Trust policy for the CodeBuild service role.
-- `github-actions-oidc-trust.json` *(optional)* – Trust policy used for GitHub Actions OIDC authentication.
 
 ## CodeBuild
 

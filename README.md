@@ -1,7 +1,54 @@
-# TenantHub
+# TenantHub on AWS
 
-Multi-tenant project management SaaS with Paystack payment integration.
-Built for the AWS DevOps Bootcamp by Spice Technologies.
+**A multi-tenant Node.js API deployed to AWS: ECS Fargate behind an Application Load Balancer and API Gateway, DynamoDB for data, SSM Parameter Store for secrets, CloudWatch for logs, and a GitHub Actions pipeline that builds the image, pushes it to ECR and rolls the ECS service.**
+
+TenantHub is a small project management SaaS with Paystack payments. I deployed and ran it on AWS during the AWS DevOps Bootcamp by Spice Technologies (2026).
+
+## What I built
+
+The application code in `api/` and `frontend/` was the bootcamp's starting point. My work was getting it running on AWS and proving it works:
+
+- **Containers and registry:** built the API image and stored it in Amazon ECR.
+- **Compute:** an ECS Fargate cluster and service running two tasks of the API, registered with an ALB target group and health-checked.
+- **API front door:** API Gateway with an HTTP proxy integration to the ALB.
+- **Data:** four DynamoDB tables (tenants, projects, tasks, payments).
+- **Secrets:** the Paystack secret key in SSM Parameter Store as a SecureString, injected into the ECS task by the task definition, with IAM permission for the task execution role to read it.
+- **Networking:** VPC interface endpoints so the tasks reach AWS services such as SSM privately.
+- **CI/CD:** a GitHub Actions workflow ([`deploy.yml`](.github/workflows/deploy.yml)) that builds the image, pushes it to ECR and forces a new ECS deployment.
+- **Monitoring:** CloudWatch logs and a dashboard for the service.
+- **Validation:** health, tenant and payment calls through API Gateway, with the results in [`docs/evidence/`](docs/evidence/) and screenshots in [`docs/screenshots/`](docs/screenshots/).
+
+The full write-up, with each step and the commands to check it, is in **[docs/AWS-DEPLOYMENT.md](docs/AWS-DEPLOYMENT.md)**.
+
+## Architecture (as deployed)
+
+```mermaid
+flowchart LR
+  dev([git push]) --> gha[GitHub Actions]
+  gha -->|docker push| ecr[(Amazon ECR)]
+  gha -->|update-service| ecs
+  client([Client]) --> apigw[API Gateway]
+  apigw -->|HTTP proxy| alb[Application Load Balancer]
+  alb --> ecs["ECS Fargate<br/>tenanthub-api x2"]
+  ecr --> ecs
+  ecs --> ddb[(DynamoDB<br/>4 tables)]
+  ssm[SSM Parameter Store] -->|secret at task start| ecs
+  ecs -->|via VPC endpoints| ddb
+  ecs --> cw[CloudWatch Logs]
+  ecs <--> paystack[Paystack API]
+  s3[(S3<br/>frontend assets)]
+```
+
+The bootcamp's larger target design (CloudFront, Route 53, SQS workers, Lambda, CodePipeline and more) is shown in [docs/AWS-DEPLOYMENT.md](docs/AWS-DEPLOYMENT.md#bootcamp-target-architecture). The diagram above is what I actually ran.
+
+## What I'd do next
+
+- Authenticate GitHub Actions to AWS with OIDC and a deploy role, instead of the access keys stored as repository secrets today.
+- Tag images with the commit SHA as well as `latest`, and run the API tests (`npm test`) in the pipeline before deploying.
+- Define the infrastructure as code (Terraform or CDK) so it can be rebuilt from the repository.
+- Put CloudFront in front of the S3 frontend, which the account's verification limits blocked during the bootcamp.
+
+## Repository layout
 
 ```
 TenantHub-App/
@@ -11,13 +58,12 @@ TenantHub-App/
 │       └── deploy.yml
 │
 ├── api/          # Node.js backend  →  ECS Fargate (production)
-├── frontend/     # Static HTML/JS   →  S3 + CloudFront (production)
+├── frontend/     # Static HTML/JS   →  S3
 │
 ├── docs/
-│   ├── deployment-guide/
 │   ├── evidence/
 │   ├── screenshots/
-│   └── AWS_DEPLOYMENT.md
+│   └── AWS-DEPLOYMENT.md
 │
 ├── infrastructure/
 │   ├── iam/
@@ -26,7 +72,6 @@ TenantHub-App/
 │
 ├── docker-compose.yml
 ├── README.md
-├── LICENSE
 └── .gitignore
 ```
 
@@ -53,8 +98,8 @@ docker compose version
 ### 1. Clone
 
 ```bash
-git clone https://github.com/YOUR_ORG/tenanthub.git
-cd tenanthub
+git clone https://github.com/charlmex/TenantHub-App.git
+cd TenantHub-App
 ```
 
 ### 2. Configure environment
@@ -63,7 +108,7 @@ cd tenanthub
 cp .env.example .env
 ```
 
-Open [.env](.env) and fill in your values:
+Open `.env` and fill in your values:
 
 ```env
 AWS_ACCESS_KEY_ID=your_key_here
@@ -72,7 +117,7 @@ AWS_REGION=us-east-1
 PAYSTACK_SECRET_KEY=sk_test_your_key_here
 ```
 
-> Need AWS keys? See [DEPLOYMENT.md](DEPLOYMENT.md) — steps 1–2 walk you through creating an IAM user and getting keys.
+> The API reads and writes the DynamoDB tables in your AWS account, so the keys need DynamoDB access to the four `tenanthub-*` tables.
 
 ### 3. Start
 
@@ -111,10 +156,7 @@ CVV    : 408
 
 A complete AWS deployment guide is available in the `docs` folder.
 
-See:
-
-- [AWS Deployment Guide](docs/AWS-DEPLOYMENT.md)
-- [Deployment Steps and AWS CLI Commands](docs/deployment-guide/)
+See the [AWS Deployment Guide](docs/AWS-DEPLOYMENT.md).
 
 The deployment process covers:
 
@@ -151,7 +193,3 @@ The deployment process covers:
 | GET | /api/payments/verify/:ref | Verify transaction |
 | POST | /api/payments/webhook | Paystack webhook |
 | GET | /api/payments/tenant/:id | List tenant payments |
-# deploy test trigger
-
-
-##
